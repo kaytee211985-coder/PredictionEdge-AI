@@ -29,9 +29,9 @@ function buildBrief(m:Market,score:number){
 }
 export default function Home(){
  const [feed,setFeed]=useState<Feed|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[exchange,setExchange]=useState("All"),[search,setSearch]=useState(""),[selectedId,setSelectedId]=useState("");
- const [paperTrades,setPaperTrades]=useState<PaperTrade[]>([]),[paperMarketId,setPaperMarketId]=useState(""),[paperSide,setPaperSide]=useState<"Yes"|"No">("Yes"),[paperStake,setPaperStake]=useState("10"),[paperMessage,setPaperMessage]=useState("");
- useEffect(()=>{try{const saved=localStorage.getItem("predictionedge-paper-trades");if(saved)setPaperTrades(JSON.parse(saved) as PaperTrade[]);}catch{setPaperMessage("Saved paper portfolio could not be read.");}},[]);
- useEffect(()=>{localStorage.setItem("predictionedge-paper-trades",JSON.stringify(paperTrades));},[paperTrades]);
+ const [paperTrades,setPaperTrades]=useState<PaperTrade[]>([]),[paperReady,setPaperReady]=useState(false),[paperMarketId,setPaperMarketId]=useState(""),[paperSide,setPaperSide]=useState<"Yes"|"No">("Yes"),[paperStake,setPaperStake]=useState("10"),[paperMessage,setPaperMessage]=useState("");
+ useEffect(()=>{try{const saved=localStorage.getItem("predictionedge-paper-trades");if(saved)setPaperTrades(JSON.parse(saved) as PaperTrade[]);}catch{setPaperMessage("Saved paper portfolio could not be read.");}finally{setPaperReady(true);}},[]);
+ useEffect(()=>{if(paperReady)localStorage.setItem("predictionedge-paper-trades",JSON.stringify(paperTrades));},[paperTrades,paperReady]);
  const refresh=useCallback(async()=>{setLoading(true);setError("");try{const r=await fetch("/api/markets",{cache:"no-store"});if(!r.ok)throw new Error(`Market feed returned HTTP ${r.status}`);const d:Feed=await r.json();setFeed(d);if(!d.markets.length&&d.errors.length)setError(d.errors.join(" · "));}catch(e){setError(e instanceof Error?e.message:"Unable to load market data.");}finally{setLoading(false);}},[]);
  useEffect(()=>{void refresh();},[refresh]);
  const ranked=useMemo(()=>{
